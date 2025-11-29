@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Reporte - Sistema de Reportes</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div>
+                        <h1 class="logo">Detalle del Reporte</h1>
+                        <p class="subtitle">Información completa del reporte</p>
+                    </div>
+                </div>
+                <a th:href="@{/web}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver a la lista
+                </a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div th:if="${reporte}" class="card detail-card">
+                <div class="detail-header">
+                    <div>
+                        <h2>Reporte #<span th:text="${reporte.id}"></span></h2>
+                        <p class="detail-subtitle">Información detallada del reporte</p>
+                    </div>
+                    <span class="badge" 
+                          th:classappend="${reporte.prioridadNombre == 'Urgente' ? 'badge-urgent' : 
+                                          reporte.prioridadNombre == 'Crítica' ? 'badge-critical' : 
+                                          reporte.prioridadNombre == 'Alta' ? 'badge-high' : 
+                                          reporte.prioridadNombre == 'Media' ? 'badge-medium' : 'badge-low'}">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span th:text="${reporte.prioridadNombre}"></span>
+                    </span>
+                </div>
+
+                <div class="detail-content">
+                    <div class="detail-section">
+                        <div class="section-header-icon">
+                            <i class="fas fa-align-left"></i>
+                            <h3>Descripción</h3>
+                        </div>
+                        <p th:text="${reporte.descripcion}"></p>
+                    </div>
+
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-item-header">
+                                <i class="fas fa-user detail-item-icon"></i>
+                                <span class="detail-label">Usuario</span>
+                            </div>
+                            <span class="detail-value" th:text="${reporte.usuarioNombre != null ? reporte.usuarioNombre : 'Anónimo'}"></span>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-header">
+                                <i class="fas fa-map-marker-alt detail-item-icon"></i>
+                                <span class="detail-label">Ubicación</span>
+                            </div>
+                            <span class="detail-value" th:text="${reporte.campus != null ? reporte.campus : 'No especificada'}"></span>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-header">
+                                <i class="fas fa-calendar-alt detail-item-icon"></i>
+                                <span class="detail-label">Fecha</span>
+                            </div>
+                            <span class="detail-value" th:text="${#temporals.format(reporte.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-header">
+                                <i class="fas fa-tasks detail-item-icon"></i>
+                                <span class="detail-label">Estado</span>
+                            </div>
+                            <span class="status-badge" 
+                                  th:classappend="${reporte.estadoNombre == 'Resuelto' ? 'status-resolved' : 
+                                                  reporte.estadoNombre == 'En Proceso' ? 'status-process' : 
+                                                  reporte.estadoNombre == 'Cerrado' ? 'status-closed' : 
+                                                  reporte.estadoNombre == 'Rechazado' ? 'status-rejected' : 'status-open'}">
+                                <span th:text="${reporte.estadoNombre}"></span>
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-header">
+                                <i class="fas fa-lock detail-item-icon"></i>
+                                <span class="detail-label">Tipo</span>
+                            </div>
+                            <span class="detail-value" th:text="${reporte.anonimo ? 'Anónimo' : 'Público'}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error">
+                <span th:text="${error}"></span>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

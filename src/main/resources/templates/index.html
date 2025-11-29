@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reportes Universitario</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div>
+                        <h1 class="logo">Sistema de Reportes Universitario</h1>
+                        <p class="subtitle">Plataforma de gestión de incidencias y reportes académicos</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mensajes -->
+        <div th:if="${mensaje}" class="alert" th:classappend="${tipoMensaje == 'success' ? 'alert-success' : 'alert-error'}">
+            <span th:text="${mensaje}"></span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error">
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Formulario de Crear Reporte -->
+            <section class="card form-section">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h2 class="card-title">Crear Nuevo Reporte</h2>
+                </div>
+                <form th:action="@{/web/reportes/crear}" method="post" class="report-form">
+                    <div class="form-group">
+                        <label for="usuarioId">
+                            <i class="fas fa-user"></i> Usuario
+                        </label>
+                        <select id="usuarioId" name="usuarioId" class="form-control" required>
+                            <option value="">Seleccione un usuario</option>
+                            <option th:each="usuario : ${usuarios}" 
+                                    th:value="${usuario.id}" 
+                                    th:text="${usuario.nombre + ' (' + usuario.rolNombre + ')'}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">
+                            <i class="fas fa-align-left"></i> Descripción del Problema
+                        </label>
+                        <textarea id="descripcion" name="descripcion" 
+                                  class="form-control" rows="5" 
+                                  placeholder="Describe detalladamente el problema o incidencia que deseas reportar..." 
+                                  required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="prioridadId">
+                                <i class="fas fa-exclamation-circle"></i> Prioridad
+                            </label>
+                            <select id="prioridadId" name="prioridadId" class="form-control" required>
+                                <option value="1">Baja</option>
+                                <option value="2">Media</option>
+                                <option value="3">Alta</option>
+                                <option value="4">Crítica</option>
+                                <option value="5">Urgente</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estadoId">
+                                <i class="fas fa-tasks"></i> Estado Inicial
+                            </label>
+                            <select id="estadoId" name="estadoId" class="form-control" required>
+                                <option value="1">Abierto</option>
+                                <option value="2">En Proceso</option>
+                                <option value="3">Resuelto</option>
+                                <option value="4">Cerrado</option>
+                                <option value="5">Rechazado</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ubicacionId">
+                                <i class="fas fa-map-marker-alt"></i> Ubicación
+                            </label>
+                            <select id="ubicacionId" name="ubicacionId" class="form-control" required>
+                                <option value="1">Campus Central - Bloque A</option>
+                                <option value="2">Campus Central - Bloque B</option>
+                                <option value="3">Campus Norte - Bloque C</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="anonimo" value="true">
+                            <span><i class="fas fa-user-secret"></i> Reporte anónimo</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i> Crear Reporte
+                    </button>
+                </form>
+            </section>
+
+            <!-- Lista de Reportes -->
+            <section class="card reports-section">
+                <div class="section-header">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <h2 class="card-title">Reportes Registrados</h2>
+                    </div>
+                    <button onclick="location.reload()" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-sync-alt"></i> Actualizar
+                    </button>
+                </div>
+
+                <div th:if="${reportes != null and !reportes.isEmpty()}" class="reports-grid">
+                    <div th:each="reporte : ${reportes}" class="report-card">
+                        <div class="report-header">
+                            <span class="report-id">#<span th:text="${reporte.id}"></span></span>
+                            <span class="badge" 
+                                  th:classappend="${reporte.prioridadNombre == 'Urgente' ? 'badge-urgent' : 
+                                                  reporte.prioridadNombre == 'Crítica' ? 'badge-critical' : 
+                                                  reporte.prioridadNombre == 'Alta' ? 'badge-high' : 
+                                                  reporte.prioridadNombre == 'Media' ? 'badge-medium' : 'badge-low'}">
+                                <span th:text="${reporte.prioridadNombre}"></span>
+                            </span>
+                        </div>
+                        
+                        <p class="report-description" th:text="${reporte.descripcion}"></p>
+                        
+                        <div class="report-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-user meta-icon"></i>
+                                <div>
+                                    <span class="meta-label">Usuario</span>
+                                    <span th:text="${reporte.usuarioNombre != null ? reporte.usuarioNombre : 'Anónimo'}"></span>
+                                </div>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-map-marker-alt meta-icon"></i>
+                                <div>
+                                    <span class="meta-label">Ubicación</span>
+                                    <span th:text="${reporte.campus != null ? reporte.campus : 'No especificada'}"></span>
+                                </div>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-alt meta-icon"></i>
+                                <div>
+                                    <span class="meta-label">Fecha</span>
+                                    <span th:text="${#temporals.format(reporte.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="report-footer">
+                            <span class="status-badge" 
+                                  th:classappend="${reporte.estadoNombre == 'Resuelto' ? 'status-resolved' : 
+                                                  reporte.estadoNombre == 'En Proceso' ? 'status-process' : 
+                                                  reporte.estadoNombre == 'Cerrado' ? 'status-closed' : 
+                                                  reporte.estadoNombre == 'Rechazado' ? 'status-rejected' : 'status-open'}">
+                                <span th:text="${reporte.estadoNombre}"></span>
+                            </span>
+                            <a th:href="@{/web/reportes/{id}(id=${reporte.id})}" class="btn-link">
+                                <i class="fas fa-arrow-right"></i> Ver detalles
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${reportes == null or reportes.isEmpty()}" class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h3>No hay reportes registrados</h3>
+                    <p>Crea el primer reporte usando el formulario de arriba.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p><i class="fas fa-university"></i> Sistema de Reportes Universitario</p>
+                <p class="footer-copyright">© 2025 Universidad. Todos los derechos reservados.</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
+
